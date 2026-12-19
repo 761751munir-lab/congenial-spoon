@@ -90,7 +90,8 @@
     msg.textContent = '⏳ Video info la rahe hain...';
 
     try {
-      const res = await fetch('http://localhost:3000/info?url=' + encodeURIComponent(url));
+      // Relative URL: apne aap current domain (Railway/localhost) use karega
+      const res = await fetch('/info?url=' + encodeURIComponent(url));
       const data = await res.json();
 
       if (!res.ok) throw new Error(data.error || 'Video fetch nahi hui');
@@ -102,8 +103,9 @@
       document.getElementById('meta').textContent =
         '⏱ Duration: ' + data.duration + 's | 📺 Quality: ' + data.quality;
 
+      // Download link bhi relative URL
       document.getElementById('dl').href =
-        'http://localhost:3000/download?url=' + encodeURIComponent(url);
+        '/download?url=' + encodeURIComponent(url);
       card.style.display = 'block';
     } catch (err) {
       msg.className = 'msg err';
