@@ -39,7 +39,6 @@ app.get('/download', (req, res) => {
 
   const outFile = path.join(__dirname, 'download_' + Date.now() + '.mp4');
 
-  // Deno + remote solver script ke saath best single MP4 format
   const cmd = `yt-dlp --js-runtimes deno --remote-components ejs:github -f "best[ext=mp4]/best" --no-playlist -o "${outFile}" "${url}"`;
 
   console.log('⏳ Downloading...');
@@ -65,8 +64,8 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// 4. START SERVER
+// 4. START SERVER — 0.0.0.0 zaroori hai Railway ke liye
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server chal raha hai: http://localhost:${PORT}`);
 });
