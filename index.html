@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Video Downloader</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh; display:flex; justify-content:center;
+    align-items:center; padding:20px;
+  }
+  .box {
+    background:#fff; padding:40px; border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+    max-width:600px; width:100%;
+  }
+  h1 { text-align:center; color:#2c3e50; margin-bottom:6px; font-size:26px; }
+  .sub { text-align:center; color:#888; font-size:13px; margin-bottom:25px; }
+  .row { display:flex; gap:10px; }
+  input {
+    flex:1; padding:15px; border:2px solid #ddd;
+    border-radius:10px; font-size:15px; outline:none;
+  }
+  input:focus { border-color:#667eea; }
+  button {
+    padding:15px 25px; background:linear-gradient(135deg,#667eea,#764ba2);
+    color:#fff; border:none; border-radius:10px;
+    font-weight:600; cursor:pointer;
+  }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .msg { margin-top:15px; padding:12px; border-radius:8px; display:none; font-size:14px; }
+  .msg.err { background:#ffe6e6; color:#c0392b; display:block; }
+  .msg.ok  { background:#e6ffe6; color:#1e7e34; display:block; }
+  .msg.info{ background:#e6f0ff; color:#1a5fb4; display:block; }
+  .card {
+    margin-top:20px; padding:20px; background:#f8f9ff;
+    border-radius:12px; display:none;
+  }
+  .card h3 { color:#333; font-size:16px; margin-bottom:8px; }
+  .card p { color:#666; font-size:13px; margin-bottom:14px; }
+  .dl-btn {
+    display:block; text-align:center; padding:14px;
+    background:#28a745; color:#fff; text-decoration:none;
+    border-radius:8px; font-weight:600;
+  }
+  .dl-btn:hover { background:#218838; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>🎥 YouTube Video Downloader</h1>
+    <p class="sub">YouTube link paste karo aur download karo</p>
+
+    <div class="row">
+      <input id="url" placeholder="https://www.youtube.com/watch?v=..." />
+      <button id="go">Get Video</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div id="card" class="card">
+      <h3 id="title"></h3>
+      <p id="meta"></p>
+      <a id="dl" class="dl-btn" href="#" download>⬇️ Download Video (MP4)</a>
+    </div>
+  </div>
+
+<script>
+  const go = document.getElementById('go');
+  const urlInput = document.getElementById('url');
+  const msg = document.getElementById('msg');
+  const card = document.getElementById('card');
+
+  go.onclick = async () => {
+    msg.className = 'msg';
+    card.style.display = 'none';
+    const url = urlInput.value.trim();
+
+    if (!url) {
+      msg.className = 'msg err';
+      msg.textContent = 'Pehle YouTube link daalo';
+      return;
+    }
+
+    go.disabled = true;
+    msg.className = 'msg info';
+    msg.textContent = '⏳ Video info la rahe hain...';
+
+    try {
+      const res = await fetch('http://localhost:3000/info?url=' + encodeURIComponent(url));
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Video fetch nahi hui');
+
+      msg.className = 'msg ok';
+      msg.textContent = '✅ Video mil gayi! Neeche download karo.';
+
+      document.getElementById('title').textContent = data.title;
+      document.getElementById('meta').textContent =
+        '⏱ Duration: ' + data.duration + 's | 📺 Quality: ' + data.quality;
+
+      document.getElementById('dl').href =
+        'http://localhost:3000/download?url=' + encodeURIComponent(url);
+      card.style.display = 'block';
+    } catch (err) {
+      msg.className = 'msg err';
+      msg.textContent = '❌ Error: ' + err.message;
+    } finally {
+      go.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
